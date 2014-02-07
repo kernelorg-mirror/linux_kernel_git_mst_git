@@ -400,7 +400,7 @@ it will be removed. Please do not use it anymore."
 	-s|--signoff)
 		sign=t
 		ack=$2
-		acks=$(git config --get-all am.signoff-$ack)
+		acks=$(git config --get-all am.${ack}.signoff)
 		if test "acks"
 		then
 			shift
