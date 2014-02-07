@@ -31,7 +31,6 @@ p=              pass it through git-apply
 patch-format=   format the patch(es) are in
 reject          pass it through git-apply
 resolvemsg=     override error message when patch failure occurs
-a,ack=          add an ack line to the commit message
 continue        continue applying patches after resolving a conflict
 r,resolved      synonyms for --continue
 skip            skip the current patch
@@ -399,7 +398,23 @@ it will be removed. Please do not use it anymore."
 	-3|--3way)
 		threeway=t ;;
 	-s|--signoff)
-		sign=t ;;
+		sign=t
+		ack=$2
+		acks=$(git config --get-all am.signoff-$ack)
+		if test "acks"
+		then
+			shift
+			if test "$SIGNOFF"
+			then
+				SIGNOFF=$SIGNOFF"\n"
+			fi
+			SIGNOFF=$SIGNOFF$acks
+		else
+			SIGNOFF=$(git var GIT_COMMITTER_IDENT | sed -e '
+					s/>.*/>/
+					s/^/Signed-off-by: /'
+				)
+		fi;;
 	-u|--utf8)
 		utf8=t ;; # this is now default
 	--no-utf8)
@@ -422,19 +437,6 @@ it will be removed. Please do not use it anymore."
 		rebasing=t threeway=t ;;
 	--resolvemsg=*)
 		resolvemsg="${1#--resolvemsg=}" ;;
-	-a|--ack)
-		shift
-		ack=$1
-		acks=$(git config --get-all am.ack-$ack)
-		if test "acks"
-		then
-			if test "$SIGNOFF"
-			then
-				SIGNOFF=$SIGNOFF"
-"
-			fi
-			SIGNOFF=$SIGNOFF$acks
-		fi;;
 	--whitespace=*|--directory=*|--exclude=*|--include=*)
 		git_apply_opt="$git_apply_opt $(sq "$1")" ;;
 	-C*|-p*)
@@ -661,17 +663,6 @@ then
 	threeway=t
 fi
 git_apply_opt=$(cat "$dotest/apply-opt")
-if test "$(cat "$dotest/sign")" = t
-then
-	if test "$SIGNOFF"
-	then
-		SIGNOFF=$SIGNOFF"\n"
-	fi
-	SIGNOFF=$SIGNOFF$(git var GIT_COMMITTER_IDENT | sed -e '
-			s/>.*/>/
-			s/^/Signed-off-by: /'
-		)
-fi
 
 last=$(cat "$dotest/last")
 this=$(cat "$dotest/next")
