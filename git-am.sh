@@ -8,6 +8,7 @@ OPTIONS_STUCKLONG=t
 if test "$(git config --bool --get am.signoff)" = true
 then
     signoff="="
+    signoff_pattern="=*"
 fi
 OPTIONS_SPEC="\
 git am [options] [(<mbox>|<Maildir>)...]
@@ -401,9 +402,11 @@ it will be removed. Please do not use it anymore."
 		;;
 	-3|--3way)
 		threeway=t ;;
-	-s|--signoff)
+	-s$signoff_pattern|--signoff$signoff_pattern)
 		sign=t
-		ack=$2
+		ack=$1
+		ack="${ack#-s=}"
+		ack="${ack#--signoff=}"
 		acks=$(git config --get-all am.${ack}.signoff)
 		if test "acks"
 		then
