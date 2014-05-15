@@ -404,9 +404,7 @@ it will be removed. Please do not use it anymore."
 		threeway=t ;;
 	-s$signoff_pattern|--signoff$signoff_pattern)
 		sign=t
-		ack=$1
-		ack="${ack#-s=}"
-		ack="${ack#--signoff=}"
+		ack="${1#--signoff=}"
 		acks=$(git config --get-all am.${ack}.signoff)
 		if test "acks"
 		then
